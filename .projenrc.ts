@@ -1,4 +1,5 @@
 import { awscdk, javascript } from 'projen';
+import { PullRequestLintTrigger } from 'projen/lib/github';
 import { ArrowParens, TrailingComma } from 'projen/lib/javascript';
 
 const project = new awscdk.AwsCdkConstructLibrary({
@@ -7,7 +8,9 @@ const project = new awscdk.AwsCdkConstructLibrary({
   cdkVersion: '2.225.0',
   constructsVersion: '10.5.1',
   defaultReleaseBranch: 'main',
-  jsiiVersion: '5.9.36',
+  jsiiVersion: '~7.1.0',
+  // jsii brings its own TypeScript 7 compiler. ts-node, ts-jest and eslint do not support TypeScript 7 yet.
+  typescriptVersion: '~6.0.0',
   name: 'tailscale-lambda-proxy',
   packageManager: javascript.NodePackageManager.NPM,
   projenrcTs: true,
@@ -27,6 +30,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
   pullRequestTemplate: false,
   githubOptions: {
     pullRequestLintOptions: {
+      // GitHub blocks the default, pull_request_target, on public repos.
+      trigger: PullRequestLintTrigger.PULL_REQUEST,
       semanticTitleOptions: {
         types: ['feat', 'fix', 'docs', 'ci', 'chore'],
       },
